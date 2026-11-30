@@ -26,36 +26,20 @@ pipeline {
         }
 
         stage('3 - Parallel Build') {
-            parallel {
-                stage('Node 22 Build') {
-                    agent {
-                        docker {
-                            image 'node:22-alpine'
-                            reuseNode true
-                        }
-                    }
-                    steps {
-                        sh 'node --version'
-                        sh 'npm ci'
-                        sh 'npm test'
-                    }
-                }
-
-                stage('Node 24 Build') {
-                    agent {
-                        docker {
-                            image 'node:24-alpine'
-                            reuseNode true
-                        }
-                    }
-                    steps {
-                        sh 'node --version'
-                        sh 'npm ci'
-                        sh 'npm test'
-                    }
-                }
+    parallel {
+        stage('Node 22 Build') {
+            steps {
+                bat 'docker run --rm -v "%WORKSPACE%:/app" -w /app node:22-alpine sh -c "npm ci && npm test"'
             }
         }
+
+        stage('Node 24 Build') {
+            steps {
+                bat 'docker run --rm -v "%WORKSPACE%:/app" -w /app node:24-alpine sh -c "npm ci && npm test"'
+            }
+        }
+    }
+}
 
         stage('4 - Docker Build') {
             steps {
