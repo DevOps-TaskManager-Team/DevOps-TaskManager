@@ -1,0 +1,67 @@
+
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = 'devops-taskmanager'
+        CONTAINER_NAME = 'taskmanager-pr-test'
+        APP_PORT = '3000'
+    }
+
+    stages {
+
+        stage('1 - Checkout') {
+            steps {
+                checkout scm
+                bat 'git status'
+            }
+        }
+
+        stage('2 - Setup') {
+            steps {
+                bat 'npm ci'
+                bat 'if not exist artifacts mkdir artifacts'
+            }
+        }
+
+        stage('3 - Build') {
+            steps {
+                bat 'node --check server.js'
+                bat 'node --check src/app.js'
+                bat 'npm test'
+                bat 'docker build -t %IMAGE_NAME%:%BUILD_NUMBER% .'
+            }
+        }
+
+        stage('4 - Run Docker') {
+            steps {
+                bat '''
+                docker rm -f %CONTAINER_NAME% 2>nul
+                docker run -d --name %CONTAINER_NAME% -p %APP_PORT%:3000 %IMAGE_NAME%:%BUILD_NUMBER%
+                docker ps
+                '''
+            }
+        }
+
+        stage('5 - Smoke Test') {
+            steps {
+                bat '''
+                powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $ok=$false; for($i=0; $i -lt 20; $i++){ try { $r=Invoke-WebRequest -Uri 'http://localhost:3000/health' -UseBasicParsing -TimeoutSec 2; if($r.StatusCode -eq 200){ $r.Content | Out-File -FilePath 'artifacts/smoke-test.txt'; $ok=$true; break } } catch { Start-Sleep -Seconds 2 } }; if(-not $ok){ 'Smoke test FAILED' | Out-File 'artifacts/smoke-test.txt'; exit 1 }"
+                '''
+            }
+        }
+
+        stage('6 - Archive Artifacts') {
+            steps {
+                bat 'docker logs %CONTAINER_NAME% > artifacts\\docker.log 2>&1'
+                archiveArtifacts artifacts: 'artifacts/**', allowEmptyArchive: false
+            }
+        }
+    }
+
+    post {
+        always {
+            bat 'docker rm -f %CONTAINER_NAME% 2>nul'
+        }
+    }
+}
