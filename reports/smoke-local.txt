@@ -1,0 +1,7 @@
+﻿=== Smoke test (node v26.13.1) ===
+PASSED - GET /
+PASSED - GET /health
+PASSED - GET /tasks
+PASSED - POST /tasks
+PASSED - POST /tasks (titre vide -> 400)
+RESULT: PASSED (node v26.13.1)
