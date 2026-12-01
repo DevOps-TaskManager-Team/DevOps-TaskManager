@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevOps Task Manager</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background: #f5f6fc;
+      color: #252747;
+      min-height: 100vh;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 245px;
+      background: #292957;
+      color: white;
+      padding: 30px 20px;
+    }
+
+    .brand {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 55px;
+    }
+
+    .brand span {
+      color: #aaa8ff;
+    }
+
+    .nav-title {
+      color: #a5a5c8;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin-bottom: 15px;
+    }
+
+    .nav-item {
+      padding: 14px;
+      border-radius: 10px;
+      background: #44447b;
+      color: white;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .sidebar-note {
+      margin-top: 45px;
+      color: #b9b9d3;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .main {
+      flex: 1;
+      padding: 40px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 35px;
+    }
+
+    .topbar h1 {
+      font-size: 27px;
+      font-weight: 800;
+    }
+
+    .topbar p {
+      color: #85869e;
+      margin-top: 7px;
+      font-size: 13px;
+    }
+
+    .profile {
+      background: white;
+      padding: 12px 17px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #5555a1;
+    }
+
+    .welcome {
+      background: linear-gradient(120deg, #625fe0, #8984f4);
+      color: white;
+      padding: 28px;
+      border-radius: 18px;
+      margin-bottom: 28px;
+      box-shadow: 0 10px 25px rgba(98, 95, 224, 0.2);
+    }
+
+    .welcome h2 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 23px;
+      border-radius: 16px;
+      box-shadow: 0 5px 20px rgba(40, 40, 90, 0.04);
+    }
+
+    .stat-card p {
+      color: #85869e;
+      font-size: 13px;
+      margin-bottom: 13px;
+    }
+
+    .stat-card h3 {
+      font-size: 30px;
+      font-weight: 800;
+    }
+
+    .stat-card.total h3 { color: #625fe0; }
+    .stat-card.completed h3 { color: #20aa7a; }
+    .stat-card.pending h3 { color: #e69b3e; }
+
+    .tasks-panel {
+      background: white;
+      padding: 27px;
+      border-radius: 18px;
+      box-shadow: 0 5px 20px rgba(40, 40, 90, 0.04);
+    }
+
+    .tasks-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .tasks-header h2 {
+      font-size: 19px;
+    }
+
+    .add-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid #e3e4ef;
+      border-radius: 10px;
+      outline: none;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    input:focus {
+      border-color: #7773e9;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .add-btn {
+      background: #625fe0;
+      color: white;
+      padding: 14px 20px;
+      border-radius: 10px;
+    }
+
+    .add-btn:hover {
+      background: #4946bd;
+    }
+
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 16px;
+      background: #fafaff;
+      border: 1px solid #eeeefa;
+      border-radius: 12px;
+      margin-bottom: 11px;
+    }
+
+    .task-check {
+      width: 19px;
+      height: 19px;
+      accent-color: #625fe0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .task.done .task-title {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    .status {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 20px;
+      background: #fff2dc;
+      color: #c18127;
+      white-space: nowrap;
+    }
+
+    .task.done .status {
+      background: #e1f7ef;
+      color: #16865f;
+    }
+
+    .delete-btn {
+      background: #ffe8ec;
+      color: #db5268;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+
+    .delete-btn:hover {
+      background: #ffd3dc;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 35px 10px;
+      color: #999;
+      font-size: 13px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 25px;
+      color: #999;
+      font-size: 11px;
+    }
+
+    @media (max-width: 800px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main {
+        padding: 22px 15px;
+      }
+
+      .stats {
+        gap: 10px;
+      }
+
+      .stat-card {
+        padding: 15px;
+      }
+
+      .stat-card h3 {
+        font-size: 24px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .topbar {
+        align-items: flex-start;
+      }
+
+      .topbar h1 {
+        font-size: 21px;
+      }
+
+      .profile {
+        font-size: 11px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .add-form {
+        flex-direction: column;
+      }
+
+      .task {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="brand">Task<span>Flow.</span></div>
+
+      <p class="nav-title">WORKSPACE</p>
+      <div class="nav-item">▦ &nbsp; Dashboard</div>
+
+      <div class="sidebar-note">
+        <strong>DevOps Task Manager</strong>
+        <p>Organize your work and manage your daily tasks efficiently.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <header class="topbar">
+        <div>
+          <h1>My Dashboard</h1>
+          <p>Welcome back! Here's your productivity overview.</p>
+        </div>
+        <div class="profile">Admin Account</div>
+      </header>
+
+      <section class="welcome">
+        <h2>Welcome to TaskFlow 👋</h2>
+        <p>Stay organized, complete your tasks and achieve your goals.</p>
+      </section>
+
+      <section class="stats">
+        <div class="stat-card total">
+          <p>Total Tasks</p>
+          <h3 id="total-count">0</h3>
+        </div>
+
+        <div class="stat-card completed">
+          <p>Completed</p>
+          <h3 id="completed-count">0</h3>
+        </div>
+
+        <div class="stat-card pending">
+          <p>Pending</p>
+          <h3 id="pending-count">0</h3>
+        </div>
+      </section>
+
+      <section class="tasks-panel">
+        <div class="tasks-header">
+          <h2>My Tasks</h2>
+        </div>
+
+        <form class="add-form" id="add-form">
+          <input
+            id="task-input"
+            type="text"
+            placeholder="Enter a new task..."
+            required
+          >
+          <button class="add-btn" type="submit">+ Add Task</button>
+        </form>
+
+        <div id="task-list">
+          <p class="empty">Loading tasks...</p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        DevOps Task Manager · Built with Node.js and Express
+      </footer>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

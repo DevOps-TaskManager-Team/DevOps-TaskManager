@@ -1,15 +1,10 @@
-
 const express = require("express");
 const taskRoutes = require("./routes/taskRoutes");
 
 const app = express();
 
 app.use(express.json());
-
-// Home page
-app.get("/", (req, res) => {
-    res.send("Welcome to DevOps Task Manager!");
-});
+app.use(express.static("public"));
 
 // Health Check
 app.get("/health", (req, res) => {
