@@ -1,5 +1,10 @@
-
-node_modules
-npm-debug.log
+﻿node_modules
+npm-debug.log*
 .git
+.github
 .env
+.env.*
+coverage
+.nyc_output
+*.log
+.DS_Store

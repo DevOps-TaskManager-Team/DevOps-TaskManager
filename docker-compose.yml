@@ -1,5 +1,4 @@
-
-services:
+﻿services:
   app:
     build:
       context: .
@@ -7,4 +6,7 @@ services:
     container_name: devops-taskmanager
     ports:
       - "3000:3000"
+    environment:
+      NODE_ENV: production
+    init: true
     restart: unless-stopped
