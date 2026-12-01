@@ -12,6 +12,8 @@ FROM node:24-alpine AS production
 
 WORKDIR /app
 
+RUN apk update && apk upgrade --no-cache
+
 ENV NODE_ENV=production
 
 COPY --from=dependencies /app/node_modules ./node_modules
