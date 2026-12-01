@@ -1,0 +1,81 @@
+
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = 'devops-taskmanager-dev'
+        CONTAINER_NAME = 'taskmanager-dev-test'
+        APP_PORT = '3002'
+    }
+
+    stages {
+
+        stage('1 - Checkout') {
+            steps {
+                checkout scm
+                bat 'git status'
+                bat 'git branch --show-current'
+            }
+        }
+
+        stage('2 - Setup') {
+            steps {
+                bat 'npm ci'
+                bat 'if not exist artifacts mkdir artifacts'
+            }
+        }
+
+        stage('3 - Parallel Build') {
+            parallel {
+                stage('Node 22 Build') {
+                    steps {
+                        bat 'docker run --rm -v "%WORKSPACE%:/app" -v taskmanager-node22-modules:/app/node_modules -w /app node:22-alpine sh -c "npm ci && npm test"'
+                    }
+                }
+
+                stage('Node 24 Build') {
+                    steps {
+                        bat 'docker run --rm -v "%WORKSPACE%:/app" -v taskmanager-node24-modules:/app/node_modules -w /app node:24-alpine sh -c "npm ci && npm test"'
+                    }
+                }
+            }
+        }
+
+        stage('4 - Docker Build') {
+            steps {
+                bat 'docker build -t %IMAGE_NAME%:%BUILD_NUMBER% .'
+            }
+        }
+
+        stage('5 - Run Docker') {
+            steps {
+                bat '''
+                docker rm -f %CONTAINER_NAME% 2>nul
+                docker run -d --name %CONTAINER_NAME% -p %APP_PORT%:3000 %IMAGE_NAME%:%BUILD_NUMBER%
+                docker ps
+                '''
+            }
+        }
+
+        stage('6 - Smoke Test') {
+            steps {
+                bat '''
+                powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $ok=$false; for($i=0; $i -lt 20; $i++){ try { $r=Invoke-WebRequest -Uri 'http://localhost:3002/health' -UseBasicParsing -TimeoutSec 2; if($r.StatusCode -eq 200){ $r.Content | Out-File 'artifacts/smoke-test.txt'; $ok=$true; break } } catch { Start-Sleep -Seconds 2 } }; if(-not $ok){ 'Smoke test FAILED' | Out-File 'artifacts/smoke-test.txt'; exit 1 }"
+                '''
+            }
+        }
+
+        stage('7 - Archive Artifacts') {
+            steps {
+                bat 'docker logs %CONTAINER_NAME% > artifacts\\docker.log 2>&1'
+                archiveArtifacts artifacts: 'artifacts/**', allowEmptyArchive: false
+            }
+        }
+    }
+
+    post {
+        always {
+            bat 'docker rm -f %CONTAINER_NAME% 2>nul'
+        }
+    }
+}
