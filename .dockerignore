@@ -3,3 +3,11 @@ node_modules
 npm-debug.log
 .git
 .env
+<<<<<<< Updated upstream
+=======
+.env.*
+coverage
+.nyc_output
+*.log
+.DS_Store
+>>>>>>> Stashed changes

@@ -9,3 +9,8 @@ app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
 });
 // Test Jenkins automatic trigger 
+<<<<<<< Updated upstream
+=======
+node scripts/smoke.js
+echo %ERRORLEVEL%
+>>>>>>> Stashed changes
