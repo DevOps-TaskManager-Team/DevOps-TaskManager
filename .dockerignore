@@ -4,7 +4,10 @@ npm-debug.log*
 .github
 .env
 .env.*
+!.env.example
 coverage
 .nyc_output
 *.log
 .DS_Store
+.vscode
+.idea
