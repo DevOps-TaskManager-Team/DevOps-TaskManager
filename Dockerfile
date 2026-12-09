@@ -13,11 +13,13 @@ FROM node:24-alpine AS production
 WORKDIR /app
 
 ENV NODE_ENV=production
+ENV PORT=3000
 
 COPY --from=dependencies --chown=node:node /app/node_modules ./node_modules
 COPY --chown=node:node package*.json ./
 COPY --chown=node:node server.js ./
 COPY --chown=node:node src ./src
+COPY --chown=node:node public ./public
 
 USER node
 
